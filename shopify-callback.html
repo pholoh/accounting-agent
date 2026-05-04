@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify OAuth Callback — Accounting Agent</title>
+<style>
+  body { max-width: 720px; margin: 2rem auto; padding: 0 1rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.6; color: #222; }
+  h1 { border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
+  code { background: #f5f5f5; padding: 0.1rem 0.3rem; border-radius: 3px; }
+  ul { padding-left: 1.5rem; }
+  .ok { color: #0a7d2c; }
+  .warn { color: #b35200; }
+  .box { background: #f7f7f9; border: 1px solid #e3e3e8; border-radius: 6px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+</style>
+</head>
+<body>
+<h1>Shopify Authorization Received</h1>
+
+<p>Your Shopify store has redirected back to this page after authorizing the
+Accounting Agent app. The next step happens back in the terminal where you
+ran <code>setup_shopify_oauth.py</code>.</p>
+
+<div class="box">
+  <strong>What to do now:</strong>
+  <ol>
+    <li>Click in your browser's address bar (or press <code>Ctrl+L</code>)</li>
+    <li>Select the entire URL (<code>Ctrl+A</code>) and copy it (<code>Ctrl+C</code>)</li>
+    <li>Switch back to the terminal in Cursor</li>
+    <li>Paste the URL at the <em>"Paste the full redirect URL:"</em> prompt and press Enter</li>
+  </ol>
+</div>
+
+<h2>What was received</h2>
+<div id="status">Checking…</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var status = document.getElementById("status");
+  var expected = ["code", "shop", "state", "timestamp", "hmac"];
+  if (!params.toString()) {
+    status.innerHTML = '<p class="warn">No OAuth parameters detected in the URL. ' +
+      'If you reached this page without going through the Shopify authorize flow, ' +
+      'go run <code>setup_shopify_oauth.py</code> first.</p>';
+    return;
+  }
+  var html = "<ul>";
+  expected.forEach(function (key) {
+    if (params.has(key)) {
+      var note = (key === "shop") ? " — <code>" + params.get(key) + "</code>" : "";
+      html += '<li class="ok">✓ ' + key + " received" + note + "</li>";
+    } else {
+      html += '<li class="warn">✗ ' + key + " NOT received</li>";
+    }
+  });
+  html += "</ul>";
+  status.innerHTML = html;
+})();
+</script>
+
+<h2>Security note</h2>
+<p>The URL in your address bar contains a short-lived authorization code that
+expires within minutes and is valid only for a single token exchange. Don't
+share it in screenshots or chat. Once you paste it into the terminal and the
+script exchanges it for an offline access token, the code is consumed and
+useless.</p>
+</body>
+</html>
